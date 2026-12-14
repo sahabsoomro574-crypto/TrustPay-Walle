@@ -1,0 +1,41 @@
+
+name: TrustPay Wallet APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Setup Android CI
+        uses: ./.github/actions/setup-android-ci
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install Android toolchains
+        working-directory: android
+        run: |
+          just install-toolchains
+          just install-ndk
+
+      - name: Build APK
+        working-directory: android
+        run: ./gradlew assembleGoogleDebug
+
+      - name: Save APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: TrustPay-Wallet-APK
+          path: android/app/build/outputs/apk/google/debug/*.apk
+          if-no-files-found: error
